@@ -2,29 +2,6 @@
 
 AgriConnect is a full-stack agricultural marketplace and price-discovery platform connecting farmers, buyers, and logistics providers, with web and USSD access.
 
-## Project Structure
-
-```text
-agriconnect/
-├── client/                  # React frontend
-│   └── src/
-│       ├── app/             # Routes, layout (lead)
-│       ├── shared/          # Reusable UI components & API helper
-│       └── features/        # Feature-based modules
-├── server/                  # Express backend
-│   ├── src/
-│   │   ├── app.js           # Connects all modules (lead)
-│   │   ├── config/          # Database & environment config
-│   │   ├── middleware/      # Auth, roles, error handling
-│   │   └── modules/         # Domain modules + USSD
-│   ├── migrations/          # Database table migrations
-│   └── tests/               # Backend tests
-├── docs/                    # SRS/SDS & API documentation
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
 ## Getting Started
 
 ### Running with Docker (Recommended for Team)

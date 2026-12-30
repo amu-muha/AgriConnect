@@ -1,9 +1,8 @@
 const express = require('express');
-const controller = require('./listings.controller');
+const service = require('./listings.service');
 
 const router = express.Router();
-
-router.get('/', controller.getAll);
-router.post('/', controller.create);
+router.get('/', service.getAll);
+router.post('/', service.create);
 
 module.exports = router;

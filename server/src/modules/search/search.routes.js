@@ -1,8 +1,7 @@
 const express = require('express');
-const controller = require('./search.controller');
+const service = require('./search.service');
 
 const router = express.Router();
-
-router.get('/', controller.searchListings);
+router.get('/', service.searchListings);
 
 module.exports = router;

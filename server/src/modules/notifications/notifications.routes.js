@@ -1,8 +1,7 @@
 const express = require('express');
-const controller = require('./notifications.controller');
+const service = require('./notifications.service');
 
 const router = express.Router();
-
-router.get('/', controller.getNotifications);
+router.get('/', service.getNotifications);
 
 module.exports = router;

@@ -1,9 +1,8 @@
 const express = require('express');
-const controller = require('./delivery.controller');
+const service = require('./delivery.service');
 
 const router = express.Router();
-
-router.get('/', controller.getDeliveries);
-router.post('/', controller.scheduleDelivery);
+router.get('/', service.getDeliveries);
+router.post('/', service.scheduleDelivery);
 
 module.exports = router;

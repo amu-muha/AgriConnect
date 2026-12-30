@@ -1,8 +1,7 @@
 const express = require('express');
-const controller = require('./ussd.controller');
+const service = require('./ussd.service');
 
 const router = express.Router();
-
-router.post('/', controller.handleSession);
+router.post('/', service.handleSession);
 
 module.exports = router;
