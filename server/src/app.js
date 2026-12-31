@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-const db = require('./config/db');
+const pool = require('./config/db');
 const { errorHandler } = require('./middleware/error');
 
 const authRoutes = require('./modules/auth/auth.routes');
@@ -21,10 +21,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/health', async (req, res) => {
-  await db.query('SELECT 1');
-  res.json({ data: { status: 'ok', db: 'ok' } });
-});
+const healthHandler = async (req, res) => {
+  const [rows] = await pool.query('SELECT 1 AS ok');
+  res.json({ data: { status: 'ok', db: rows.length ? 'ok' : 'error' } });
+};
+
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/listings', listingsRoutes);

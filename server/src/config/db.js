@@ -1,52 +1,32 @@
-const { Pool } = require('pg');
+const mysql = require('mysql2/promise');
 require('dotenv').config();
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || undefined,
+const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT) || 5432,
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'app',
+  password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'agriconnect',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
+  charset: 'utf8mb4',
+  decimalNumbers: true,
+  dateStrings: true,
+  waitForConnections: true,
+  connectionLimit: 10,
 });
 
-pool.on('error', (err) => {
-  console.error('Unexpected DB pool error:', err.message);
-});
-
-/**
- * Converts MySQL-style `?` placeholders into PostgreSQL `$1, $2, ...` placeholders.
- */
-function normalizePlaceholders(sql) {
-  let index = 0;
-  return sql.replace(/\?/g, () => `$${++index}`);
-}
-
-async function query(sql, params = []) {
-  return pool.query(normalizePlaceholders(sql), params);
-}
-
-async function withTransaction(fn) {
-  const client = await pool.connect();
-  const conn = {
-    query: (sql, params = []) => client.query(normalizePlaceholders(sql), params),
-  };
-
+pool.withTransaction = async (fn) => {
+  const conn = await pool.getConnection();
   try {
-    await client.query('BEGIN');
+    await conn.beginTransaction();
     const result = await fn(conn);
-    await client.query('COMMIT');
+    await conn.commit();
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    await conn.rollback();
     throw err;
   } finally {
-    client.release();
+    conn.release();
   }
-}
-
-module.exports = {
-  pool,
-  query,
-  withTransaction,
 };
+
+module.exports = pool;

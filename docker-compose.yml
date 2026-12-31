@@ -1,22 +1,23 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: mysql:8.4
     container_name: agriconnect-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-agriconnect}
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_DATABASE: agriconnect
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-app_password}
     ports:
-      - "${DB_HOST_PORT:-55432}:5432"
+      - "${DB_HOST_PORT:-3306}:3306"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - mysqldata:/var/lib/mysql
       - ./server/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-agriconnect}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   api:
     build:
@@ -31,11 +32,10 @@ services:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: ${PORT:-3000}
       DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-agriconnect}
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DATABASE_URL: postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-agriconnect}
+      DB_PORT: 3306
+      DB_NAME: agriconnect
+      DB_USER: app
+      DB_PASSWORD: ${DB_PASSWORD:-app_password}
       JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
     ports:
@@ -61,4 +61,4 @@ services:
       - /app/node_modules
 
 volumes:
-  pgdata:
+  mysqldata:
