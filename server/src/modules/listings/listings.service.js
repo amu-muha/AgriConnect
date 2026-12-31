@@ -7,3 +7,4 @@ exports.getAll = async (req, res) => {
 exports.create = async (req, res) => {
   res.status(501).json({ message: 'Create listing not implemented yet' });
 };
+

@@ -6,18 +6,26 @@ AgriConnect is a full-stack agricultural marketplace and price-discovery platfor
 
 ### Running with Docker (Recommended for Team)
 
-1. Copy `.env.example` to `.env` (optional; sensible defaults are configured in `docker-compose.yml`).
-2. Start all services (PostgreSQL, Express backend, React frontend):
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Start all services (PostgreSQL, Express API, React client):
    ```bash
    docker compose up --build
    ```
-3. Access the apps:
+3. To reset the database to a clean state:
+   ```bash
+   docker compose down -v
+   ```
+4. Access the apps:
    - Frontend: `http://localhost:5173`
-   - Backend API: `http://localhost:5000/health`
+   - Backend API: `http://localhost:3000/api`
+   - Health check: `http://localhost:3000/health`
 
-### Running Locally (Without Docker)
+### Running Tests
 
-1. Copy `.env.example` to `.env` and fill in your environment variables.
-2. Install dependencies in `server/` and `client/`.
-3. Run database migrations from `server/migrations/`.
-4. Start the backend and frontend development servers.
+Run automated Node tests inside the `api` container:
+```bash
+docker compose exec api node --test tests/<test-file>.test.js
+```
