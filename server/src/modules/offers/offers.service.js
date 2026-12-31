@@ -1,10 +1,9 @@
-const offersDb = require('./offers.db');
+const AppError = require('../../utils/AppError');
 
 exports.getOffers = async (req, res) => {
-  res.json({ offers: [] });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
 exports.createOffer = async (req, res) => {
-  res.status(501).json({ message: 'Create offer not implemented yet' });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

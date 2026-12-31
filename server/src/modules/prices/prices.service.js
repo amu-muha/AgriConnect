@@ -1,6 +1,5 @@
-const pricesDb = require('./prices.db');
+const AppError = require('../../utils/AppError');
 
 exports.getPrices = async (req, res) => {
-  res.json({ prices: [] });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

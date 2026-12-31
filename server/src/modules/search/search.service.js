@@ -1,6 +1,5 @@
-const searchDb = require('./search.db');
+const AppError = require('../../utils/AppError');
 
 exports.searchListings = async (req, res) => {
-  res.json({ query: req.query.q || '', results: [] });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

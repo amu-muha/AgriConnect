@@ -1,6 +1,5 @@
-const adminDb = require('./admin.db');
+const AppError = require('../../utils/AppError');
 
 exports.getOverview = async (req, res) => {
-  res.json({ status: 'ok', metrics: {} });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

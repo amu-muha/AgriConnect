@@ -1,10 +1,9 @@
-const listingsDb = require('./listings.db');
+const AppError = require('../../utils/AppError');
 
 exports.getAll = async (req, res) => {
-  res.json({ listings: [] });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
 exports.create = async (req, res) => {
-  res.status(501).json({ message: 'Create listing not implemented yet' });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

@@ -1,7 +1,5 @@
-const ussdDb = require('./ussd.db');
-const menus = require('./ussd.menus');
+const AppError = require('../../utils/AppError');
 
 exports.handleSession = async (req, res) => {
-  res.type('text/plain').send(menus.WELCOME);
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

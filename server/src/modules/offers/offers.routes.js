@@ -1,10 +1,10 @@
 const express = require('express');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, requireRole } = require('../../middleware/auth');
 const service = require('./offers.service');
 
 const router = express.Router();
 router.use(requireAuth);
 router.get('/', service.getOffers);
-router.post('/', service.createOffer);
+router.post('/', requireRole('buyer'), service.createOffer);
 
 module.exports = router;

@@ -1,10 +1,9 @@
-const authDb = require('./auth.db');
+const AppError = require('../../utils/AppError');
 
 exports.register = async (req, res) => {
-  res.status(501).json({ message: 'Auth register not implemented yet' });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
 exports.login = async (req, res) => {
-  res.status(501).json({ message: 'Auth login not implemented yet' });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

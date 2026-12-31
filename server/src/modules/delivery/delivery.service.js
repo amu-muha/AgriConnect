@@ -1,10 +1,9 @@
-const deliveryDb = require('./delivery.db');
+const AppError = require('../../utils/AppError');
 
 exports.getDeliveries = async (req, res) => {
-  res.json({ deliveries: [] });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
 exports.scheduleDelivery = async (req, res) => {
-  res.status(501).json({ message: 'Schedule delivery not implemented yet' });
+  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
-

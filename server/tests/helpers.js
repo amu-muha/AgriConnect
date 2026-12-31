@@ -1,7 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const token = (id, role = 'producer') =>
-  jwt.sign({ id, role }, process.env.JWT_SECRET);
+const token = (id) => jwt.sign({ id }, process.env.JWT_SECRET);
 
 async function call(method, path, userId, body) {
   const res = await fetch('http://localhost:3000/api' + path, {
@@ -16,4 +15,3 @@ async function call(method, path, userId, body) {
 }
 
 module.exports = { call, token };
-

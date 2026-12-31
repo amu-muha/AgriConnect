@@ -1,6 +1,6 @@
 /**
- * Temporary stub so other modules can call logAdminAction() without blocking.
+ * Temporary console stub so other modules are not blocked.
  */
-exports.logAdminAction = async (adminId, action, targetType, targetId, details = {}) => {
-  console.log('[logAdminAction stub]', { adminId, action, targetType, targetId, details });
+exports.logAdminAction = async (adminId, action, target) => {
+  console.log('[logAdminAction stub]', { adminId, action, target });
 };
