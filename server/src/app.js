@@ -3,6 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const pool = require('./config/db');
+const AppError = require('./utils/AppError');
 const { errorHandler } = require('./middleware/error');
 
 const authRoutes = require('./modules/auth/auth.routes');
@@ -29,15 +30,19 @@ const healthHandler = async (req, res) => {
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
 
-app.use('/api/auth', authRoutes);
-app.use('/api/listings', listingsRoutes);
-app.use('/api/search', searchRoutes);
-app.use('/api/delivery', deliveryRoutes);
-app.use('/api/prices', pricesRoutes);
-app.use('/api/notifications', notificationsRoutes);
-app.use('/api/offers', offersRoutes);
-app.use('/api/ussd', ussdRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api', authRoutes);
+app.use('/api', listingsRoutes);
+app.use('/api', searchRoutes);
+app.use('/api', deliveryRoutes);
+app.use('/api', pricesRoutes);
+app.use('/api', notificationsRoutes);
+app.use('/api', offersRoutes);
+app.use('/api', ussdRoutes);
+app.use('/api', adminRoutes);
+
+app.use((req, res, next) => {
+  next(new AppError(404, 'NOT_FOUND', 'Route not found'));
+});
 
 app.use(errorHandler);
 

@@ -28,7 +28,7 @@ test('Protected routes reject missing or invalid tokens with 401', async () => {
 });
 
 test('Protected routes reject wrong role with 403', async () => {
-  const producerOnAdmin = await call('GET', '/admin/overview', 2);
+  const producerOnAdmin = await call('GET', '/admin/dashboard', 2);
   assert.strictEqual(producerOnAdmin.status, 403);
   assert.strictEqual(producerOnAdmin.json.error.code, 'FORBIDDEN');
 
@@ -38,13 +38,21 @@ test('Protected routes reject wrong role with 403', async () => {
 });
 
 test('Correct role on unbuilt endpoint returns 501 NOT_IMPLEMENTED', async () => {
-  const adminRes = await call('GET', '/admin/overview', 1);
+  const adminRes = await call('GET', '/admin/dashboard', 1);
   assert.strictEqual(adminRes.status, 501);
   assert.strictEqual(adminRes.json.error.code, 'NOT_IMPLEMENTED');
 
   const buyerOfferRes = await call('POST', '/offers', 3, {});
   assert.strictEqual(buyerOfferRes.status, 501);
   assert.strictEqual(buyerOfferRes.json.error.code, 'NOT_IMPLEMENTED');
+});
+
+test('Unknown URL returns 404 NOT_FOUND in standard JSON format', async () => {
+  const res = await call('GET', '/does-not-exist');
+  assert.strictEqual(res.status, 404);
+  assert.deepStrictEqual(res.json, {
+    error: { code: 'NOT_FOUND', message: 'Route not found' },
+  });
 });
 
 test('Bad JSON body returns 400 VALIDATION_ERROR', async () => {

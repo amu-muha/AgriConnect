@@ -56,4 +56,4 @@ AgriConnect is a full-stack agricultural marketplace and price-discovery platfor
 
 ## Documentation
 
-- Backend work plan & shared rules: [docs/backend-work-plan.md](docs/backend-work-plan.md)
+- Backend work guide: see `docs/` (`AgriConnect_Backend_Work_Guide.pdf`).
