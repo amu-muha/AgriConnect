@@ -10,6 +10,7 @@ const pool = mysql.createPool({
   charset: 'utf8mb4',
   decimalNumbers: true,
   dateStrings: true,
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
 });
