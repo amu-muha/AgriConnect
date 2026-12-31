@@ -1,6 +1,6 @@
-const AppError = require('../utils/AppError');
+import AppError from '../utils/AppError.js';
 
-function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, next) {
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       error: {
@@ -36,5 +36,3 @@ function errorHandler(err, req, res, next) {
     },
   });
 }
-
-module.exports = { errorHandler };

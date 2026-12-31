@@ -1,12 +1,12 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { call } = require('./helpers');
-const pool = require('../src/config/db');
-const AppError = require('../src/utils/AppError');
-const { required, positive } = require('../src/middleware/validate');
-const { errorHandler } = require('../src/middleware/error');
-const { notify } = require('../src/modules/notifications/notifications.service');
-const { logAdminAction } = require('../src/modules/admin/admin.audit');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { call } from './helpers.js';
+import pool from '../src/config/db.js';
+import AppError from '../src/utils/AppError.js';
+import { required, positive } from '../src/middleware/validate.js';
+import { errorHandler } from '../src/middleware/error.js';
+import { notify } from '../src/modules/notifications/notifications.service.js';
+import { logAdminAction } from '../src/modules/admin/admin.audit.js';
 
 test('GET /api/health returns 200 with status ok and db ok', async () => {
   const r = await call('GET', '/health');
@@ -141,4 +141,3 @@ test('notify and logAdminAction stubs can be imported and called', async () => {
 test.after(async () => {
   await pool.end();
 });
-

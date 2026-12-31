@@ -1,8 +1,8 @@
-const jwt = require('jsonwebtoken');
-const pool = require('../config/db');
-const AppError = require('../utils/AppError');
+import jwt from 'jsonwebtoken';
+import pool from '../config/db.js';
+import AppError from '../utils/AppError.js';
 
-async function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
@@ -37,7 +37,7 @@ async function requireAuth(req, res, next) {
   return next();
 }
 
-function requireRole(...allowedRoles) {
+export function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
       throw new AppError(403, 'FORBIDDEN', 'Role not allowed');
@@ -45,5 +45,3 @@ function requireRole(...allowedRoles) {
     return next();
   };
 }
-
-module.exports = { requireAuth, requireRole };

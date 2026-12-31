@@ -1,10 +1,10 @@
-const express = require('express');
-const { requireAuth } = require('../../middleware/auth');
-const service = require('./notifications.service');
+import express from 'express';
+import { requireAuth } from '../../middleware/auth.js';
+import * as service from './notifications.service.js';
 
 const router = express.Router();
 
 router.get('/notifications', requireAuth, service.getNotifications);
 router.patch('/notifications/:id/read', requireAuth, service.markRead);
 
-module.exports = router;
+export default router;

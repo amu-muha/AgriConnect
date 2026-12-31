@@ -1,5 +1,5 @@
-const AppError = require('../../utils/AppError');
+import AppError from '../../utils/AppError.js';
 
-exports.handleUssd = async () => {
+export const handleUssd = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };

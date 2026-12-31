@@ -1,8 +1,8 @@
-const express = require('express');
-const service = require('./ussd.service');
+import express from 'express';
+import * as service from './ussd.service.js';
 
 const router = express.Router();
 
 router.post('/ussd', service.handleUssd);
 
-module.exports = router;
+export default router;

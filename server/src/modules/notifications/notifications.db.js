@@ -1,3 +1,2 @@
 // Database queries for notifications module
-module.exports = {};
-
+export default {};

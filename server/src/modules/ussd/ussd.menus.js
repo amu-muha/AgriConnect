@@ -1,4 +1,1 @@
-module.exports = {
-  WELCOME: 'END Welcome to AgriConnect USSD',
-};
-
+export const WELCOME = 'END Welcome to AgriConnect USSD';

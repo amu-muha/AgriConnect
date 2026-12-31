@@ -1,3 +1,2 @@
 // Database queries for auth module
-module.exports = {};
-
+export default {};

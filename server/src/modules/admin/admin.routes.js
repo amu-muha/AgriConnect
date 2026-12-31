@@ -1,6 +1,6 @@
-const express = require('express');
-const { requireAuth, requireRole } = require('../../middleware/auth');
-const service = require('./admin.service');
+import express from 'express';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
+import * as service from './admin.service.js';
 
 const router = express.Router();
 
@@ -17,4 +17,4 @@ router.get('/admin/dashboard', requireAuth, requireRole('admin'), service.getDas
 router.get('/admin/reports/:type', requireAuth, requireRole('admin'), service.getReport);
 router.get('/admin/audit-log', requireAuth, requireRole('admin'), service.getAuditLog);
 
-module.exports = router;
+export default router;

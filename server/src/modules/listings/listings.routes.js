@@ -1,6 +1,6 @@
-const express = require('express');
-const { requireAuth, requireRole } = require('../../middleware/auth');
-const service = require('./listings.service');
+import express from 'express';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
+import * as service from './listings.service.js';
 
 const router = express.Router();
 
@@ -12,4 +12,4 @@ router.patch('/listings/:id/status', requireAuth, requireRole('producer'), servi
 router.post('/listings/:id/photos', requireAuth, requireRole('producer'), service.addPhoto);
 router.patch('/admin/listings/:id/moderate', requireAuth, requireRole('admin'), service.moderateListing);
 
-module.exports = router;
+export default router;

@@ -1,3 +1,2 @@
 // Database queries for USSD sessions
-module.exports = {};
-
+export default {};

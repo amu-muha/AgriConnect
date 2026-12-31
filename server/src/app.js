@@ -1,20 +1,21 @@
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import cors from 'cors';
+import 'dotenv/config';
 
-const pool = require('./config/db');
-const AppError = require('./utils/AppError');
-const { errorHandler } = require('./middleware/error');
+import pool from './config/db.js';
+import AppError from './utils/AppError.js';
+import { errorHandler } from './middleware/error.js';
 
-const authRoutes = require('./modules/auth/auth.routes');
-const listingsRoutes = require('./modules/listings/listings.routes');
-const searchRoutes = require('./modules/search/search.routes');
-const deliveryRoutes = require('./modules/delivery/delivery.routes');
-const pricesRoutes = require('./modules/prices/prices.routes');
-const notificationsRoutes = require('./modules/notifications/notifications.routes');
-const offersRoutes = require('./modules/offers/offers.routes');
-const ussdRoutes = require('./modules/ussd/ussd.routes');
-const adminRoutes = require('./modules/admin/admin.routes');
+import authRoutes from './modules/auth/auth.routes.js';
+import listingsRoutes from './modules/listings/listings.routes.js';
+import searchRoutes from './modules/search/search.routes.js';
+import deliveryRoutes from './modules/delivery/delivery.routes.js';
+import pricesRoutes from './modules/prices/prices.routes.js';
+import notificationsRoutes from './modules/notifications/notifications.routes.js';
+import offersRoutes from './modules/offers/offers.routes.js';
+import ussdRoutes from './modules/ussd/ussd.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 
 const app = express();
 
@@ -46,11 +47,11 @@ app.use((req, res, next) => {
 
 app.use(errorHandler);
 
-if (require.main === module) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => {
     console.log(`AgriConnect server listening on port ${port}`);
   });
 }
 
-module.exports = app;
+export default app;

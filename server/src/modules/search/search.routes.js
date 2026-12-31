@@ -1,6 +1,6 @@
-const express = require('express');
-const { requireAuth, requireRole } = require('../../middleware/auth');
-const service = require('./search.service');
+import express from 'express';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
+import * as service from './search.service.js';
 
 const router = express.Router();
 
@@ -13,4 +13,4 @@ router.get('/alerts', requireAuth, requireRole('buyer'), service.getAlerts);
 router.post('/alerts', requireAuth, requireRole('buyer'), service.createAlert);
 router.delete('/alerts/:id', requireAuth, requireRole('buyer'), service.cancelAlert);
 
-module.exports = router;
+export default router;

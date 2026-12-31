@@ -1,16 +1,16 @@
-const AppError = require('../../utils/AppError');
+import AppError from '../../utils/AppError.js';
 
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-exports.register = notImplemented;
-exports.login = notImplemented;
-exports.logout = notImplemented;
-exports.forgotPassword = notImplemented;
-exports.resetPassword = notImplemented;
-exports.getMe = notImplemented;
-exports.updateMe = notImplemented;
-exports.setPin = notImplemented;
-exports.listUsers = notImplemented;
-exports.setUserStatus = notImplemented;
+export const register = notImplemented;
+export const login = notImplemented;
+export const logout = notImplemented;
+export const forgotPassword = notImplemented;
+export const resetPassword = notImplemented;
+export const getMe = notImplemented;
+export const updateMe = notImplemented;
+export const setPin = notImplemented;
+export const listUsers = notImplemented;
+export const setUserStatus = notImplemented;

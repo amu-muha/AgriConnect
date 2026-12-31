@@ -1,13 +1,13 @@
-const AppError = require('../../utils/AppError');
+import AppError from '../../utils/AppError.js';
 
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-exports.createListing = notImplemented;
-exports.getMyListings = notImplemented;
-exports.updateListing = notImplemented;
-exports.deleteListing = notImplemented;
-exports.setListingStatus = notImplemented;
-exports.addPhoto = notImplemented;
-exports.moderateListing = notImplemented;
+export const createListing = notImplemented;
+export const getMyListings = notImplemented;
+export const updateListing = notImplemented;
+export const deleteListing = notImplemented;
+export const setListingStatus = notImplemented;
+export const addPhoto = notImplemented;
+export const moderateListing = notImplemented;
