@@ -169,3 +169,34 @@ export async function updateLocationById(type, id, fields) {
   );
   return findLocationById(type, id);
 }
+
+export async function getDashboardCounts() {
+  const [[userRow]] = await pool.query('SELECT COUNT(*) AS count FROM users');
+  const [[listingRow]] = await pool.query(
+    "SELECT COUNT(*) AS count FROM listings WHERE status = 'active'"
+  );
+  const [offerRows] = await pool.query(
+    'SELECT status, COUNT(*) AS count FROM offers GROUP BY status'
+  );
+  const [txRows] = await pool.query(
+    'SELECT status, COUNT(*) AS count FROM transactions GROUP BY status'
+  );
+  const [[ussdRow]] = await pool.query(
+    "SELECT COUNT(*) AS total, SUM(CASE WHEN outcome = 'failed' THEN 1 ELSE 0 END) AS failed FROM ussd_sessions"
+  );
+
+  const offers = { offered: 0, countered: 0, accepted: 0, rejected: 0, cancelled: 0 };
+  for (const r of offerRows) offers[r.status] = Number(r.count);
+
+  const transactions = { accepted: 0, completed: 0, cancelled: 0 };
+  for (const r of txRows) transactions[r.status] = Number(r.count);
+
+  return {
+    users: Number(userRow.count),
+    active_listings: Number(listingRow.count),
+    offers,
+    transactions,
+    ussd_sessions: Number(ussdRow.total || 0),
+    failed_sessions: Number(ussdRow.failed || 0),
+  };
+}

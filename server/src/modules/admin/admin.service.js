@@ -197,9 +197,12 @@ export async function updateLocation({ user, params, body = {} }) {
   return updated;
 }
 
+export async function getDashboard() {
+  return db.getDashboardCounts();
+}
+
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-export const getDashboard = notImplemented;
 export const getReport = notImplemented;
