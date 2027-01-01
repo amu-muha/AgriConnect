@@ -211,6 +211,25 @@ const REPORT_FORMATS = {
   delivery: ['json', 'csv'],
 };
 
+function escapeCsvCell(val) {
+  if (val === null || val === undefined) return '""';
+  let str = String(val);
+  if (typeof val === 'string' && /^[=+\-@]/.test(str)) {
+    str = "'" + str;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function toCsv(rows) {
+  if (!rows.length) return '\uFEFF';
+  const headers = Object.keys(rows[0]);
+  const lines = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((row) => headers.map((h) => escapeCsvCell(row[h])).join(',')),
+  ];
+  return '\uFEFF' + lines.join('\r\n');
+}
+
 export async function getReport({ params, query = {} }) {
   const type = String(params.type || '').trim();
   const allowedFormats = REPORT_FORMATS[type];
@@ -228,6 +247,10 @@ export async function getReport({ params, query = {} }) {
 
   if (format === 'json') {
     return { format: 'json', body: { data: { type, rows } } };
+  }
+
+  if (format === 'csv') {
+    return { format: 'csv', body: toCsv(rows) };
   }
 
   throw new AppError(501, 'NOT_IMPLEMENTED', `${format} export not built yet`);
