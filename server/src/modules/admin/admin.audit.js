@@ -1,6 +1,14 @@
+import pool from '../../config/db.js';
+
 /**
- * Temporary console stub so other modules are not blocked.
+ * Records an admin action in the audit_log table.
+ * @param {number} adminId
+ * @param {string} action
+ * @param {string} target
  */
 export async function logAdminAction(adminId, action, target) {
-  console.log('[logAdminAction stub]', { adminId, action, target });
+  await pool.query(
+    'INSERT INTO audit_log (admin_id, action, target) VALUES (?, ?, ?)',
+    [adminId, action, target]
+  );
 }
