@@ -1,7 +1,13 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import PDFDocument from 'pdfkit';
 import AppError from '../../utils/AppError.js';
 import { required } from '../../middleware/validate.js';
 import { logAdminAction } from './admin.audit.js';
 import * as db from './admin.db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ETHIOPIC_FONT = path.join(__dirname, 'fonts', 'NotoSansEthiopic-Regular.ttf');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -230,6 +236,36 @@ function toCsv(rows) {
   return '\uFEFF' + lines.join('\r\n');
 }
 
+function toPdf(type, rows) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ margin: 40 });
+    const chunks = [];
+    doc.on('data', (chunk) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.registerFont('Ethiopic', ETHIOPIC_FONT);
+    doc.font('Helvetica').fontSize(16).text(`AgriConnect Report: ${type}`);
+    doc.moveDown(0.5);
+
+    if (!rows.length) {
+      doc.font('Helvetica').fontSize(11).text('No records found.');
+    } else {
+      const headers = Object.keys(rows[0]);
+      doc.font('Helvetica').fontSize(10).text(headers.join(' | '));
+      doc.moveDown(0.3);
+
+      for (const row of rows) {
+        const line = headers.map((h) => (row[h] ?? '')).join(' | ');
+        const hasEthiopic = /[\u1200-\u137F]/.test(line);
+        doc.font(hasEthiopic ? 'Ethiopic' : 'Helvetica').fontSize(10).text(line);
+      }
+    }
+
+    doc.end();
+  });
+}
+
 export async function getReport({ params, query = {} }) {
   const type = String(params.type || '').trim();
   const allowedFormats = REPORT_FORMATS[type];
@@ -253,5 +289,6 @@ export async function getReport({ params, query = {} }) {
     return { format: 'csv', body: toCsv(rows) };
   }
 
-  throw new AppError(501, 'NOT_IMPLEMENTED', `${format} export not built yet`);
+  const pdfBuffer = await toPdf(type, rows);
+  return { format: 'pdf', body: pdfBuffer };
 }
