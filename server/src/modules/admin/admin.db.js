@@ -32,3 +32,41 @@ export async function listAuditLogs({ from, to, limit, offset }) {
   );
   return { rows, total: Number(countRows[0].total) };
 }
+
+function normalizeActive(row) {
+  return row ? { ...row, active: Boolean(row.active) } : null;
+}
+
+export async function listActiveCategories() {
+  const [rows] = await pool.query(
+    'SELECT category_id, name_en, name_am, parent_id, active FROM categories WHERE active = TRUE ORDER BY category_id'
+  );
+  return rows.map(normalizeActive);
+}
+
+export async function findCategoryById(id) {
+  const [rows] = await pool.query(
+    'SELECT category_id, name_en, name_am, parent_id, active FROM categories WHERE category_id = ?',
+    [id]
+  );
+  return normalizeActive(rows[0]);
+}
+
+export async function insertCategory({ name_en, name_am, parent_id = null }) {
+  const [result] = await pool.query(
+    'INSERT INTO categories (name_en, name_am, parent_id) VALUES (?, ?, ?)',
+    [name_en, name_am, parent_id]
+  );
+  return findCategoryById(result.insertId);
+}
+
+export async function updateCategoryById(id, fields) {
+  const keys = Object.keys(fields);
+  if (!keys.length) return findCategoryById(id);
+  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  await pool.query(
+    `UPDATE categories SET ${setSql} WHERE category_id = ?`,
+    [...keys.map((k) => fields[k]), id]
+  );
+  return findCategoryById(id);
+}

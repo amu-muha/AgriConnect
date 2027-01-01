@@ -1,4 +1,6 @@
 import AppError from '../../utils/AppError.js';
+import { required } from '../../middleware/validate.js';
+import { logAdminAction } from './admin.audit.js';
 import * as db from './admin.db.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,17 +41,64 @@ export async function getAuditLog({ query }) {
   return { data: rows, meta: { page, limit, total } };
 }
 
+export async function getCategories() {
+  return db.listActiveCategories();
+}
+
+export async function createCategory({ user, body = {} }) {
+  required(body, ['name_en', 'name_am']);
+  const parentId = body.parent_id !== undefined && body.parent_id !== null && body.parent_id !== ''
+    ? Number(body.parent_id)
+    : null;
+
+  if (parentId !== null) {
+    const parent = await db.findCategoryById(parentId);
+    if (!parent) throw new AppError(404, 'NOT_FOUND', 'Parent category not found');
+  }
+
+  const created = await db.insertCategory({
+    name_en: String(body.name_en).trim(),
+    name_am: String(body.name_am).trim(),
+    parent_id: parentId,
+  });
+  await logAdminAction(user.id, 'category_created', `category:${created.category_id}`);
+  return created;
+}
+
+export async function updateCategory({ user, params, body = {} }) {
+  const id = Number(params.id);
+  const existing = await db.findCategoryById(id);
+  if (!existing) throw new AppError(404, 'NOT_FOUND', 'Category not found');
+
+  const updates = {};
+  if (body.name_en !== undefined) updates.name_en = String(body.name_en).trim();
+  if (body.name_am !== undefined) updates.name_am = String(body.name_am).trim();
+  if (body.active !== undefined) updates.active = Boolean(body.active);
+  if (body.parent_id !== undefined) {
+    if (body.parent_id === null || body.parent_id === '') {
+      updates.parent_id = null;
+    } else {
+      const parentId = Number(body.parent_id);
+      if (parentId === id) throw new AppError(400, 'VALIDATION_ERROR', 'Category cannot be its own parent');
+      const parent = await db.findCategoryById(parentId);
+      if (!parent) throw new AppError(404, 'NOT_FOUND', 'Parent category not found');
+      updates.parent_id = parentId;
+    }
+  }
+
+  const updated = await db.updateCategoryById(id, updates);
+  await logAdminAction(user.id, 'category_updated', `category:${id}`);
+  return updated;
+}
+
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-export const getCategories = notImplemented;
 export const getUnits = notImplemented;
 export const getLocations = notImplemented;
-export const createCategory = notImplemented;
 export const createUnit = notImplemented;
 export const createLocation = notImplemented;
-export const updateCategory = notImplemented;
 export const updateUnit = notImplemented;
 export const updateLocation = notImplemented;
 export const getDashboard = notImplemented;
