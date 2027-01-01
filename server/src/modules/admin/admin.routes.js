@@ -4,17 +4,36 @@ import * as service from './admin.service.js';
 
 const router = express.Router();
 
-router.get('/categories', service.getCategories);
-router.get('/units', service.getUnits);
-router.get('/locations', service.getLocations);
-router.post('/categories', requireAuth, requireRole('admin'), service.createCategory);
-router.post('/units', requireAuth, requireRole('admin'), service.createUnit);
-router.post('/locations', requireAuth, requireRole('admin'), service.createLocation);
-router.patch('/categories/:id', requireAuth, requireRole('admin'), service.updateCategory);
-router.patch('/units/:id', requireAuth, requireRole('admin'), service.updateUnit);
-router.patch('/locations/:id', requireAuth, requireRole('admin'), service.updateLocation);
-router.get('/admin/dashboard', requireAuth, requireRole('admin'), service.getDashboard);
-router.get('/admin/reports/:type', requireAuth, requireRole('admin'), service.getReport);
-router.get('/admin/audit-log', requireAuth, requireRole('admin'), service.getAuditLog);
+const handle = (fn, status = 200) => async (req, res) => {
+  const data = await fn({
+    user: req.user,
+    params: req.params,
+    query: req.query,
+    body: req.body,
+  });
+  res.status(status).json({ data });
+};
+
+router.get('/categories', handle(service.getCategories));
+router.get('/units', handle(service.getUnits));
+router.get('/locations', handle(service.getLocations));
+router.post('/categories', requireAuth, requireRole('admin'), handle(service.createCategory, 201));
+router.post('/units', requireAuth, requireRole('admin'), handle(service.createUnit, 201));
+router.post('/locations', requireAuth, requireRole('admin'), handle(service.createLocation, 201));
+router.patch('/categories/:id', requireAuth, requireRole('admin'), handle(service.updateCategory));
+router.patch('/units/:id', requireAuth, requireRole('admin'), handle(service.updateUnit));
+router.patch('/locations/:id', requireAuth, requireRole('admin'), handle(service.updateLocation));
+router.get('/admin/dashboard', requireAuth, requireRole('admin'), handle(service.getDashboard));
+router.get('/admin/reports/:type', requireAuth, requireRole('admin'), handle(service.getReport));
+
+router.get('/admin/audit-log', requireAuth, requireRole('admin'), async (req, res) => {
+  const result = await service.getAuditLog({
+    user: req.user,
+    params: req.params,
+    query: req.query,
+    body: req.body,
+  });
+  res.json(result);
+});
 
 export default router;
