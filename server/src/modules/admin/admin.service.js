@@ -122,12 +122,84 @@ export async function updateUnit({ user, params, body = {} }) {
   return updated;
 }
 
+const LOCATION_PARENT = {
+  region: null,
+  zone: { parentType: 'region', col: 'region_id' },
+  woreda: { parentType: 'zone', col: 'zone_id' },
+};
+
+function assertLocationType(type) {
+  if (!Object.prototype.hasOwnProperty.call(LOCATION_PARENT, type)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'type must be region, zone, or woreda');
+  }
+}
+
+export async function getLocations({ query = {} }) {
+  const type = query.type ? String(query.type).trim() : 'region';
+  assertLocationType(type);
+  const parentId = query.parent_id !== undefined && query.parent_id !== ''
+    ? Number(query.parent_id)
+    : null;
+  return db.listActiveLocations(type, parentId);
+}
+
+export async function createLocation({ user, body = {} }) {
+  required(body, ['type', 'name_en', 'name_am']);
+  const type = String(body.type).trim();
+  assertLocationType(type);
+
+  const parentRule = LOCATION_PARENT[type];
+  let parentId = null;
+  if (parentRule) {
+    required(body, ['parent_id']);
+    parentId = Number(body.parent_id);
+    const parent = await db.findLocationById(parentRule.parentType, parentId);
+    if (!parent) {
+      throw new AppError(404, 'NOT_FOUND', `Parent ${parentRule.parentType} not found`);
+    }
+  }
+
+  const created = await db.insertLocation(type, {
+    parent_id: parentId,
+    name_en: String(body.name_en).trim(),
+    name_am: String(body.name_am).trim(),
+  });
+  await logAdminAction(user.id, 'location_created', `${type}:${created.id}`);
+  return created;
+}
+
+export async function updateLocation({ user, params, body = {} }) {
+  required(body, ['type']);
+  const type = String(body.type).trim();
+  assertLocationType(type);
+
+  const id = Number(params.id);
+  const existing = await db.findLocationById(type, id);
+  if (!existing) throw new AppError(404, 'NOT_FOUND', `${type} not found`);
+
+  const updates = {};
+  if (body.name_en !== undefined) updates.name_en = String(body.name_en).trim();
+  if (body.name_am !== undefined) updates.name_am = String(body.name_am).trim();
+  if (body.active !== undefined) updates.active = Boolean(body.active);
+
+  const parentRule = LOCATION_PARENT[type];
+  if (parentRule && body.parent_id !== undefined) {
+    const parentId = Number(body.parent_id);
+    const parent = await db.findLocationById(parentRule.parentType, parentId);
+    if (!parent) {
+      throw new AppError(404, 'NOT_FOUND', `Parent ${parentRule.parentType} not found`);
+    }
+    updates[parentRule.col] = parentId;
+  }
+
+  const updated = await db.updateLocationById(type, id, updates);
+  await logAdminAction(user.id, 'location_updated', `${type}:${id}`);
+  return updated;
+}
+
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-export const getLocations = notImplemented;
-export const createLocation = notImplemented;
-export const updateLocation = notImplemented;
 export const getDashboard = notImplemented;
 export const getReport = notImplemented;

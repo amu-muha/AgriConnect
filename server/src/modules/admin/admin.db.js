@@ -104,3 +104,68 @@ export async function updateUnitByCode(code, fields) {
   );
   return findUnitByCode(code);
 }
+
+const LOCATION_META = {
+  region: { table: 'regions', pk: 'region_id', parentCol: null },
+  zone: { table: 'zones', pk: 'zone_id', parentCol: 'region_id' },
+  woreda: { table: 'woredas', pk: 'woreda_id', parentCol: 'zone_id' },
+};
+
+function mapLocationRow(type, row) {
+  if (!row) return null;
+  const { pk, parentCol } = LOCATION_META[type];
+  return {
+    id: row[pk],
+    type,
+    parent_id: parentCol ? row[parentCol] : null,
+    name_en: row.name_en,
+    name_am: row.name_am,
+    active: Boolean(row.active),
+  };
+}
+
+export async function listActiveLocations(type, parentId = null) {
+  const { table, pk, parentCol } = LOCATION_META[type];
+  const params = [];
+  let where = 'WHERE active = TRUE';
+  if (parentCol && parentId !== null) {
+    where += ` AND ${parentCol} = ?`;
+    params.push(parentId);
+  }
+  const [rows] = await pool.query(`SELECT * FROM ${table} ${where} ORDER BY ${pk}`, params);
+  return rows.map((r) => mapLocationRow(type, r));
+}
+
+export async function findLocationById(type, id) {
+  const { table, pk } = LOCATION_META[type];
+  const [rows] = await pool.query(`SELECT * FROM ${table} WHERE ${pk} = ?`, [id]);
+  return mapLocationRow(type, rows[0]);
+}
+
+export async function insertLocation(type, { parent_id = null, name_en, name_am }) {
+  const { table, parentCol } = LOCATION_META[type];
+  if (parentCol) {
+    const [res] = await pool.query(
+      `INSERT INTO ${table} (${parentCol}, name_en, name_am) VALUES (?, ?, ?)`,
+      [parent_id, name_en, name_am]
+    );
+    return findLocationById(type, res.insertId);
+  }
+  const [res] = await pool.query(
+    `INSERT INTO ${table} (name_en, name_am) VALUES (?, ?)`,
+    [name_en, name_am]
+  );
+  return findLocationById(type, res.insertId);
+}
+
+export async function updateLocationById(type, id, fields) {
+  const { table, pk } = LOCATION_META[type];
+  const keys = Object.keys(fields);
+  if (!keys.length) return findLocationById(type, id);
+  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  await pool.query(
+    `UPDATE ${table} SET ${setSql} WHERE ${pk} = ?`,
+    [...keys.map((k) => fields[k]), id]
+  );
+  return findLocationById(type, id);
+}
