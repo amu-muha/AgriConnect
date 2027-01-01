@@ -201,8 +201,34 @@ export async function getDashboard() {
   return db.getDashboardCounts();
 }
 
-const notImplemented = async () => {
-  throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
+const REPORT_FORMATS = {
+  listings: ['json', 'csv', 'pdf'],
+  transactions: ['json', 'csv', 'pdf'],
+  prices: ['json', 'pdf'],
+  users: ['json', 'csv'],
+  ussd: ['json', 'csv'],
+  audit: ['json', 'pdf'],
+  delivery: ['json', 'csv'],
 };
 
-export const getReport = notImplemented;
+export async function getReport({ params, query = {} }) {
+  const type = String(params.type || '').trim();
+  const allowedFormats = REPORT_FORMATS[type];
+  if (!allowedFormats) {
+    throw new AppError(404, 'NOT_FOUND', 'Report type not found');
+  }
+
+  const format = query.format ? String(query.format).trim().toLowerCase() : 'json';
+  if (!allowedFormats.includes(format)) {
+    throw new AppError(400, 'VALIDATION_ERROR', `Format ${format} is not supported for ${type} report`);
+  }
+
+  const { from, to } = parseDateRange(query);
+  const rows = await db.getReportRows(type, { from, to });
+
+  if (format === 'json') {
+    return { format: 'json', body: { data: { type, rows } } };
+  }
+
+  throw new AppError(501, 'NOT_IMPLEMENTED', `${format} export not built yet`);
+}

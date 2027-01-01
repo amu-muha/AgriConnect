@@ -200,3 +200,126 @@ export async function getDashboardCounts() {
     failed_sessions: Number(ussdRow.failed || 0),
   };
 }
+
+export async function getReportRows(type, { from, to }) {
+  if (type === 'listings') {
+    const df = buildDateFilter('l.created_at', from, to);
+    const activeClause = df.where ? `${df.where} AND l.status = 'active'` : "WHERE l.status = 'active'";
+    const [rows] = await pool.query(
+      `SELECT l.listing_id, c.name_en AS category, c.name_am AS category_am,
+              r.name_en AS region, r.name_am AS region_am,
+              l.quantity, l.unit_code, l.expected_price, l.status, l.created_at
+       FROM listings l
+       JOIN categories c ON c.category_id = l.category_id
+       JOIN regions r ON r.region_id = l.region_id
+       ${activeClause}
+       ORDER BY l.created_at DESC, l.listing_id DESC`,
+      df.params
+    );
+    return rows;
+  }
+
+  if (type === 'transactions') {
+    const df = buildDateFilter('o.created_at', from, to);
+    const [rows] = await pool.query(
+      `SELECT o.offer_id, o.ref_code, o.status AS offer_status, o.quantity, o.price,
+              t.transaction_id, t.status AS transaction_status,
+              da.status AS delivery_status, o.created_at
+       FROM offers o
+       LEFT JOIN transactions t ON t.offer_id = o.offer_id
+       LEFT JOIN delivery_arrangements da ON da.transaction_id = t.transaction_id
+       ${df.where}
+       ORDER BY o.created_at DESC, o.offer_id DESC`,
+      df.params
+    );
+    return rows;
+  }
+
+  if (type === 'prices') {
+    const df = buildDateFilter('mp.price_date', from, to);
+    const [rows] = await pool.query(
+      `SELECT mp.price_id, c.name_en AS category, c.name_am AS category_am,
+              r.name_en AS region, mp.market_name, mp.price, mp.unit_code,
+              mp.price_date, mp.source
+       FROM market_prices mp
+       JOIN categories c ON c.category_id = mp.category_id
+       JOIN regions r ON r.region_id = mp.region_id
+       ${df.where}
+       ORDER BY mp.price_date ASC, mp.price_id ASC`,
+      df.params
+    );
+    return rows;
+  }
+
+  if (type === 'users') {
+    const df = buildDateFilter('u.created_at', from, to);
+    const [rows] = await pool.query(
+      `SELECT u.role, COALESCE(r.name_en, 'Unassigned') AS region,
+              COUNT(*) AS registered,
+              SUM(CASE WHEN u.status = 'verified' THEN 1 ELSE 0 END) AS verified,
+              SUM(CASE WHEN u.status = 'pending' THEN 1 ELSE 0 END) AS pending
+       FROM users u
+       LEFT JOIN regions r ON r.region_id = u.region_id
+       ${df.where}
+       GROUP BY u.role, r.name_en
+       ORDER BY u.role, region`,
+      df.params
+    );
+    return rows;
+  }
+
+  if (type === 'ussd') {
+    const df = buildDateFilter('started_at', from, to);
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS started,
+              SUM(CASE WHEN outcome = 'completed' THEN 1 ELSE 0 END) AS completed,
+              SUM(CASE WHEN outcome = 'failed' THEN 1 ELSE 0 END) AS failed,
+              COUNT(action_summary) AS actions
+       FROM ussd_sessions
+       ${df.where}`,
+      df.params
+    );
+    const r = rows[0] || { started: 0, completed: 0, failed: 0, actions: 0 };
+    const unitCost = Number(process.env.USSD_COST_PER_SESSION || 0);
+    return [{
+      started: Number(r.started || 0),
+      completed: Number(r.completed || 0),
+      failed: Number(r.failed || 0),
+      actions: Number(r.actions || 0),
+      estimated_cost: Number(r.started || 0) * unitCost,
+    }];
+  }
+
+  if (type === 'audit') {
+    const df = buildDateFilter('al.created_at', from, to);
+    const [rows] = await pool.query(
+      `SELECT al.log_id, al.admin_id, u.full_name AS admin_name,
+              al.action, al.target, al.created_at
+       FROM audit_log al
+       JOIN users u ON u.user_id = al.admin_id
+       ${df.where}
+       ORDER BY al.created_at DESC, al.log_id DESC`,
+      df.params
+    );
+    return rows;
+  }
+
+  if (type === 'delivery') {
+    const df = buildDateFilter('da.planned_date', from, to);
+    const [rows] = await pool.query(
+      `SELECT da.delivery_id, da.transaction_id, da.method, da.planned_date,
+              r.name_en AS region, da.status, da.updated_at
+       FROM delivery_arrangements da
+       JOIN transactions t ON t.transaction_id = da.transaction_id
+       JOIN offers o ON o.offer_id = t.offer_id
+       JOIN listings l ON l.listing_id = o.listing_id
+       JOIN regions r ON r.region_id = l.region_id
+       ${df.where}
+       ORDER BY da.planned_date DESC, da.delivery_id DESC`,
+      df.params
+    );
+    return rows;
+  }
+
+  return null;
+}

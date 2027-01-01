@@ -24,7 +24,21 @@ router.patch('/categories/:id', requireAuth, requireRole('admin'), handle(servic
 router.patch('/units/:id', requireAuth, requireRole('admin'), handle(service.updateUnit));
 router.patch('/locations/:id', requireAuth, requireRole('admin'), handle(service.updateLocation));
 router.get('/admin/dashboard', requireAuth, requireRole('admin'), handle(service.getDashboard));
-router.get('/admin/reports/:type', requireAuth, requireRole('admin'), handle(service.getReport));
+router.get('/admin/reports/:type', requireAuth, requireRole('admin'), async (req, res) => {
+  const result = await service.getReport({
+    user: req.user,
+    params: req.params,
+    query: req.query,
+    body: req.body,
+  });
+  if (result.format === 'csv') {
+    return res.type('text/csv').send(result.body);
+  }
+  if (result.format === 'pdf') {
+    return res.type('application/pdf').send(result.body);
+  }
+  return res.json(result.body);
+});
 
 router.get('/admin/audit-log', requireAuth, requireRole('admin'), async (req, res) => {
   const result = await service.getAuditLog({
