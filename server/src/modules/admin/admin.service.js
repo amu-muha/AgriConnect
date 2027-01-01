@@ -91,15 +91,43 @@ export async function updateCategory({ user, params, body = {} }) {
   return updated;
 }
 
+export async function getUnits() {
+  return db.listActiveUnits();
+}
+
+export async function createUnit({ user, body = {} }) {
+  required(body, ['unit_code', 'name_en', 'name_am']);
+  const code = String(body.unit_code).trim();
+  const created = await db.insertUnit({
+    unit_code: code,
+    name_en: String(body.name_en).trim(),
+    name_am: String(body.name_am).trim(),
+  });
+  await logAdminAction(user.id, 'unit_created', `unit:${created.unit_code}`);
+  return created;
+}
+
+export async function updateUnit({ user, params, body = {} }) {
+  const code = String(params.id).trim();
+  const existing = await db.findUnitByCode(code);
+  if (!existing) throw new AppError(404, 'NOT_FOUND', 'Unit not found');
+
+  const updates = {};
+  if (body.name_en !== undefined) updates.name_en = String(body.name_en).trim();
+  if (body.name_am !== undefined) updates.name_am = String(body.name_am).trim();
+  if (body.active !== undefined) updates.active = Boolean(body.active);
+
+  const updated = await db.updateUnitByCode(code, updates);
+  await logAdminAction(user.id, 'unit_updated', `unit:${code}`);
+  return updated;
+}
+
 const notImplemented = async () => {
   throw new AppError(501, 'NOT_IMPLEMENTED', 'Not built yet');
 };
 
-export const getUnits = notImplemented;
 export const getLocations = notImplemented;
-export const createUnit = notImplemented;
 export const createLocation = notImplemented;
-export const updateUnit = notImplemented;
 export const updateLocation = notImplemented;
 export const getDashboard = notImplemented;
 export const getReport = notImplemented;

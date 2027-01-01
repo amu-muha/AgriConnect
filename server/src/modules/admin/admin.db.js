@@ -70,3 +70,37 @@ export async function updateCategoryById(id, fields) {
   );
   return findCategoryById(id);
 }
+
+export async function listActiveUnits() {
+  const [rows] = await pool.query(
+    'SELECT unit_code, name_en, name_am, active FROM units WHERE active = TRUE ORDER BY unit_code'
+  );
+  return rows.map(normalizeActive);
+}
+
+export async function findUnitByCode(code) {
+  const [rows] = await pool.query(
+    'SELECT unit_code, name_en, name_am, active FROM units WHERE unit_code = ?',
+    [code]
+  );
+  return normalizeActive(rows[0]);
+}
+
+export async function insertUnit({ unit_code, name_en, name_am }) {
+  await pool.query(
+    'INSERT INTO units (unit_code, name_en, name_am) VALUES (?, ?, ?)',
+    [unit_code, name_en, name_am]
+  );
+  return findUnitByCode(unit_code);
+}
+
+export async function updateUnitByCode(code, fields) {
+  const keys = Object.keys(fields);
+  if (!keys.length) return findUnitByCode(code);
+  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  await pool.query(
+    `UPDATE units SET ${setSql} WHERE unit_code = ?`,
+    [...keys.map((k) => fields[k]), code]
+  );
+  return findUnitByCode(code);
+}
