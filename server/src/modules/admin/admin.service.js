@@ -135,7 +135,7 @@ const LOCATION_PARENT = {
 };
 
 function assertLocationType(type) {
-  if (!Object.prototype.hasOwnProperty.call(LOCATION_PARENT, type)) {
+  if (!Object.hasOwn(LOCATION_PARENT, type)) {
     throw new AppError(400, 'VALIDATION_ERROR', 'type must be region, zone, or woreda');
   }
 }
@@ -221,7 +221,7 @@ function escapeCsvCell(val) {
   if (val === null || val === undefined) return '""';
   let str = String(val);
   if (typeof val === 'string' && /^[=+\-@]/.test(str)) {
-    str = "'" + str;
+    str = `'${str}`;
   }
   return `"${str.replace(/"/g, '""')}"`;
 }
@@ -233,7 +233,7 @@ function toCsv(rows) {
     headers.map(escapeCsvCell).join(','),
     ...rows.map((row) => headers.map((h) => escapeCsvCell(row[h])).join(',')),
   ];
-  return '\uFEFF' + lines.join('\r\n');
+  return `\uFEFF${lines.join('\r\n')}`;
 }
 
 function toPdf(type, rows) {
@@ -256,7 +256,7 @@ function toPdf(type, rows) {
       doc.moveDown(0.3);
 
       for (const row of rows) {
-        const line = headers.map((h) => (row[h] ?? '')).join(' | ');
+        const line = headers.map((h) => row[h] ?? '').join(' | ');
         const hasEthiopic = /[\u1200-\u137F]/.test(line);
         doc.font(hasEthiopic ? 'Ethiopic' : 'Helvetica').fontSize(10).text(line);
       }

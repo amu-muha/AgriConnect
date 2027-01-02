@@ -60,13 +60,21 @@ export async function insertCategory({ name_en, name_am, parent_id = null }) {
   return findCategoryById(result.insertId);
 }
 
+function buildUpdateSet(fields) {
+  const entries = Object.entries(fields);
+  if (!entries.length) return null;
+  return {
+    setSql: entries.map(([key]) => `${key} = ?`).join(', '),
+    values: entries.map(([, value]) => value),
+  };
+}
+
 export async function updateCategoryById(id, fields) {
-  const keys = Object.keys(fields);
-  if (!keys.length) return findCategoryById(id);
-  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  const update = buildUpdateSet(fields);
+  if (!update) return findCategoryById(id);
   await pool.query(
-    `UPDATE categories SET ${setSql} WHERE category_id = ?`,
-    [...keys.map((k) => fields[k]), id]
+    `UPDATE categories SET ${update.setSql} WHERE category_id = ?`,
+    [...update.values, id]
   );
   return findCategoryById(id);
 }
@@ -95,12 +103,11 @@ export async function insertUnit({ unit_code, name_en, name_am }) {
 }
 
 export async function updateUnitByCode(code, fields) {
-  const keys = Object.keys(fields);
-  if (!keys.length) return findUnitByCode(code);
-  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  const update = buildUpdateSet(fields);
+  if (!update) return findUnitByCode(code);
   await pool.query(
-    `UPDATE units SET ${setSql} WHERE unit_code = ?`,
-    [...keys.map((k) => fields[k]), code]
+    `UPDATE units SET ${update.setSql} WHERE unit_code = ?`,
+    [...update.values, code]
   );
   return findUnitByCode(code);
 }
@@ -160,12 +167,11 @@ export async function insertLocation(type, { parent_id = null, name_en, name_am 
 
 export async function updateLocationById(type, id, fields) {
   const { table, pk } = LOCATION_META[type];
-  const keys = Object.keys(fields);
-  if (!keys.length) return findLocationById(type, id);
-  const setSql = keys.map((k) => `${k} = ?`).join(', ');
+  const update = buildUpdateSet(fields);
+  if (!update) return findLocationById(type, id);
   await pool.query(
-    `UPDATE ${table} SET ${setSql} WHERE ${pk} = ?`,
-    [...keys.map((k) => fields[k]), id]
+    `UPDATE ${table} SET ${update.setSql} WHERE ${pk} = ?`,
+    [...update.values, id]
   );
   return findLocationById(type, id);
 }
@@ -186,10 +192,10 @@ export async function getDashboardCounts() {
   );
 
   const offers = { offered: 0, countered: 0, accepted: 0, rejected: 0, cancelled: 0 };
-  for (const r of offerRows) offers[r.status] = Number(r.count);
+  for (const { status, count } of offerRows) offers[status] = Number(count);
 
   const transactions = { accepted: 0, completed: 0, cancelled: 0 };
-  for (const r of txRows) transactions[r.status] = Number(r.count);
+  for (const { status, count } of txRows) transactions[status] = Number(count);
 
   return {
     users: Number(userRow.count),
@@ -279,14 +285,14 @@ export async function getReportRows(type, { from, to }) {
        ${df.where}`,
       df.params
     );
-    const r = rows[0] || { started: 0, completed: 0, failed: 0, actions: 0 };
+    const r = rows[0] ?? { started: 0, completed: 0, failed: 0, actions: 0 };
     const unitCost = Number(process.env.USSD_COST_PER_SESSION || 0);
     return [{
-      started: Number(r.started || 0),
-      completed: Number(r.completed || 0),
-      failed: Number(r.failed || 0),
-      actions: Number(r.actions || 0),
-      estimated_cost: Number(r.started || 0) * unitCost,
+      started: Number(r.started ?? 0),
+      completed: Number(r.completed ?? 0),
+      failed: Number(r.failed ?? 0),
+      actions: Number(r.actions ?? 0),
+      estimated_cost: Number(r.started ?? 0) * unitCost,
     }];
   }
 

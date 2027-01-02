@@ -50,7 +50,7 @@ export async function findById(userId, conn = pool) {
     `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE user_id = ?`,
     [userId]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function findByPhone(phone) {
@@ -58,7 +58,7 @@ export async function findByPhone(phone) {
     `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE phone = ?`,
     [phone]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function findByLoginForAuth(login) {
@@ -66,7 +66,7 @@ export async function findByLoginForAuth(login) {
     `SELECT ${SAFE_USER_COLUMNS}, password_hash FROM users WHERE email = ? OR phone = ? LIMIT 1`,
     [login, login]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function findByEmail(email) {
@@ -74,7 +74,7 @@ export async function findByEmail(email) {
     `SELECT user_id, email FROM users WHERE email = ? LIMIT 1`,
     [email]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function findPinState(userId) {
@@ -84,7 +84,7 @@ export async function findPinState(userId) {
      FROM users WHERE user_id = ?`,
     [userId]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function resetPinAttempts(userId) {
@@ -129,7 +129,7 @@ export async function findByValidResetToken(tokenHash) {
      LIMIT 1`,
     [tokenHash]
   );
-  return rows[0] || null;
+  return rows[0] ?? null;
 }
 
 export async function updatePasswordAndClearReset(userId, passwordHash) {
@@ -142,10 +142,10 @@ export async function updatePasswordAndClearReset(userId, passwordHash) {
 }
 
 export async function updateUserFields(userId, fields) {
-  const keys = Object.keys(fields);
-  if (!keys.length) return;
-  const setClause = keys.map((k) => `${k} = ?`).join(', ');
-  const values = keys.map((k) => fields[k]);
+  const entries = Object.entries(fields);
+  if (!entries.length) return;
+  const setClause = entries.map(([key]) => `${key} = ?`).join(', ');
+  const values = entries.map(([, value]) => value);
   await pool.query(
     `UPDATE users SET ${setClause} WHERE user_id = ?`,
     [...values, userId]
