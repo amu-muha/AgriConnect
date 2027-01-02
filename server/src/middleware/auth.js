@@ -2,8 +2,8 @@ import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import AppError from '../utils/AppError.js';
 
-export async function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
+export async function requireAuth(req, _res, next) {
+  const { authorization: authHeader } = req.headers;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
@@ -16,7 +16,7 @@ export async function requireAuth(req, res, next) {
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
+  } catch {
     throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired token');
   }
 
@@ -38,7 +38,7 @@ export async function requireAuth(req, res, next) {
 }
 
 export function requireRole(...allowedRoles) {
-  return (req, res, next) => {
+  return (req, _res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
       throw new AppError(403, 'FORBIDDEN', 'Role not allowed');
     }

@@ -40,6 +40,12 @@ function toSafeUser(row) {
   };
 }
 
+function trimOrNull(value) {
+  if (value === undefined || value === null) return null;
+  const trimmed = String(value).trim();
+  return trimmed || null;
+}
+
 function hashResetToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
@@ -107,7 +113,7 @@ export async function verifyPin(userId, pin) {
  * Works both as an Express handler (req, res) and direct call register({ body }).
  */
 export async function register(req, res) {
-  const body = req?.body || {};
+  const { body = {} } = req ?? {};
   required(body, ['full_name', 'phone', 'role', 'region_id', 'zone_id', 'woreda_id']);
 
   const {
@@ -157,7 +163,7 @@ export async function register(req, res) {
     ussd_pin_hash = await bcrypt.hash(String(ussd_pin), SALT_ROUNDS);
   }
 
-  const normalizedEmail = email && String(email).trim() ? String(email).trim() : null;
+  const normalizedEmail = trimOrNull(email);
   const normalizedLanguage = language ?? 'am';
   if (!ALLOWED_LANGUAGES.has(normalizedLanguage)) {
     throw new AppError(400, 'VALIDATION_ERROR', 'language must be am or en');
@@ -177,7 +183,7 @@ export async function register(req, res) {
           region_id: Number(region_id),
           zone_id: Number(zone_id),
           woreda_id: Number(woreda_id),
-          kebele: kebele && String(kebele).trim() ? String(kebele).trim() : null,
+          kebele: trimOrNull(kebele),
           language: normalizedLanguage,
           email_notifications: Boolean(email_notifications),
           ussd_enabled: ussd_enabled === undefined ? true : Boolean(ussd_enabled),
@@ -377,8 +383,7 @@ export async function setUserStatus(req, res) {
     throw new AppError(404, 'NOT_FOUND', 'User not found');
   }
 
-  const cleanReason =
-    status === 'verified' ? null : (reason && String(reason).trim() ? String(reason).trim() : null);
+  const cleanReason = status === 'verified' ? null : trimOrNull(reason);
 
   await db.updateUserStatus(targetUserId, status, cleanReason);
 
